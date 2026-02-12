@@ -1,31 +1,11 @@
-// #include "cli.h"
-// #include "app.h"
-// #include <stdio.h>
-
-// int cli_run(int argc, char **argv)
-// {
-//     if (argc < 3)
-//     {
-//         fprintf(stderr, "Usage: %s img1.jpg img2.jpg ... out.pdf\n", argv[0]);
-//         return 1;
-//     }
-
-//     img2pdf_job_t job = {
-//         .images = (const char **)&argv[1],
-//         .image_count = argc - 2,
-//         .output_pdf = argv[argc - 1],
-//         .title = "Image to PDF",
-//         .author = "img2pdf"};
-
-//     return app_run_job(&job);
-// }
 
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "cli.h"
-#include "jpeg_loader.h"
-#include "pdf_writer.h"
+#include "cli/cli.h"
+#include "internal/jpeg_loader.h"
+
+#include "internal/pdf_writer.h"
 
 int cli_run(int argc, char **argv)
 {

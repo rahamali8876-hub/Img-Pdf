@@ -2,37 +2,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "../include/jpeg_loader.h"
-#include "../include/pdf_writer.h"
-#include "cli.h"
-#include "gui.h"
-
-// int main(int argc, char **argv)
-// {
-//     if (argc > 1) {
-//         return cli_run(argc, argv);
-//     } else {
-//         return gui_run();
-//     }
-// }
+// #include "../include/internal/jpeg_loader.h"
+#include "internal/jpeg_loader.h"
+#include "internal/pdf_writer.h"
+#include "cli/cli.h"
+#include "gui/gui.h"
 
 int main(int argc, char **argv)
 {
-    // if (argc < 3)
-    // {
-    //     printf("Usage: %s img1.jpg [img2.jpg ...] output.pdf\n", argv[0]);
-    //     return 1;
-    // }
-
-    // if (argc > 1)
-    // {
-    //     return cli_run(argc, argv);
-    // }
-    // else
-    // {
-    //     return gui_run();
-    // }
-
     if (argc > 1)
     {
         return cli_run(argc, argv); // CLI mode

@@ -1,49 +1,80 @@
 // img2pdf/src/engine/img2pdf.c
 
-#include <stdio.h>
-#include <stdlib.h> /* malloc, free */
+#include <stdlib.h>
+#include <string.h>
 
-#include "img2pdf.h"
-#include "jpeg_loader.h"
-#include "pdf_writer.h"
-#include "error.h"
+#include "img2pdf/img2pdf.h"
+#include "img2pdf/error.h"
 
-/*
- * Core engine entry point
- * This symbol MUST be global (not static)
- */
-int img2pdf_run(const img2pdf_job_t *job)
+#include "img2pdf/img2pdf_internal.h"
+#include "internal/jpeg_loader.h"
+#include "internal/pdf_writer.h"
+
+// /* forward declarations (internal) */
+
+// #include "jpeg_loader.h"
+// #include "pdf_writer.h"
+
+/* forward declarations (internal) */
+int metadata_set_title(img2pdf_ctx_internal *, const char *);
+int metadata_set_author(img2pdf_ctx_internal *, const char *);
+
+/* -----------------------------------------
+ * Context lifecycle
+ * ----------------------------------------- */
+
+IMG2PDF_API img2pdf_ctx *img2pdf_create(void)
 {
-    if (!job || job->image_count == 0 || !job->output_pdf)
-        return ERR_INVALID_ARGUMENT;
+    img2pdf_ctx_internal *ctx = calloc(1, sizeof(*ctx));
+    return (img2pdf_ctx *)ctx;
+}
 
-    image_t *images = malloc(sizeof(image_t) * job->image_count);
-    if (!images)
-        return ERR_NO_MEMORY;
+IMG2PDF_API void img2pdf_destroy(img2pdf_ctx *ctx)
+{
+    if (!ctx)
+        return;
 
-    for (size_t i = 0; i < job->image_count; i++)
-    {
-        if (load_jpeg(job->images[i], &images[i]) != 0)
-        {
-            for (size_t j = 0; j < i; j++)
-                free_image(&images[j]);
+    img2pdf_ctx_internal *c = (img2pdf_ctx_internal *)ctx;
 
-            free(images);
-            return ERR_IMAGE_LOAD;
-        }
-    }
+    for (size_t i = 0; i < c->image_count; i++)
+        free(c->images[i]);
 
-    int rc = write_pdf_multi(
-        job->output_pdf,
-        job->images,
-        images,
-        job->image_count,
-        job->title,
-        job->author);
+    free(c->images);
+    free(c->title);
+    free(c->author);
+    free(c);
+}
 
-    for (size_t i = 0; i < job->image_count; i++)
-        free_image(&images[i]);
+IMG2PDF_API void img2pdf_reset(img2pdf_ctx *ctx)
+{
+    if (!ctx)
+        return;
 
-    free(images);
-    return rc;
+    img2pdf_ctx_internal *c = (img2pdf_ctx_internal *)ctx;
+
+    for (size_t i = 0; i < c->image_count; i++)
+        free(c->images[i]);
+
+    free(c->images);
+    c->images = NULL;
+    c->image_count = 0;
+    c->image_capacity = 0;
+
+    free(c->title);
+    free(c->author);
+    c->title = NULL;
+    c->author = NULL;
+}
+
+IMG2PDF_API void img2pdf_set_progress_callback(
+    img2pdf_ctx *ctx,
+    img2pdf_progress_cb cb,
+    void *user_data)
+{
+    if (!ctx)
+        return;
+
+    img2pdf_ctx_internal *c = (img2pdf_ctx_internal *)ctx;
+    c->progress_cb = cb;
+    c->progress_user_data = user_data;
 }

@@ -1,18 +1,46 @@
 img2pdf/
 ├── include/
-│   ├── img2pdf.h        // Public API (engine)
-│   ├── jpeg_loader.h
-│   ├── pdf_writer.h
-│   ├── app.h            // Job / state abstraction
-│   ├── cli.h
-│   ├── gui.h
-│   └── error.h
+│   ├── img2pdf/                 # 🔒 Public API (DLL boundary)
+│   │   ├── img2pdf.h
+│   │   ├── error.h
+│   │   └── version.h
+│   │
+│   ├── internal/                # 🔥 Engine internals (NOT installed)
+│   │   ├── img2pdf_internal.h   # internal ctx, helpers
+│   │   ├── image_loader.h
+│   │   ├── jpeg_loader.h
+│   │   ├── pdf_writer.h
+│   │   ├── metadata.h
+│   │   ├── progress.h
+│   │   └── alloc.h
+            tiff_loader.h
+            webp_loader.h  
+│   │
+│   ├── app/                     # Orchestration layer
+│   │   ├── app.h
+│   │   └── job.h
+│   │
+│   ├── cli/
+│   │   └── cli.h
+│   │
+│   └── gui/
+│       ├── gui.h
+│       └── gui_win32.h
 │
 ├── src/
-│   ├── engine/
+│   ├── engine/                  # 🧠 Core engine implementation
+│   │   ├── img2pdf.c            # ctx create/destroy
+│   │   ├── img2pdf_images.c     # add/remove images
+│   │   ├── img2pdf_write.c      # write pipeline
+│   │   ├── img2pdf_metadata.c
 │   │   ├── jpeg_loader.c
 │   │   ├── pdf_writer.c
-│   │   └── img2pdf.c
+│   │   ├── metadata.c
+│   │   ├── progress.c
+│   │   └── alloc.c
+│   ├── internal/                # 🔥 Engine internals (NOT installed)
+│   │   ├── image_loader.c
+│   │   ├── image_utils.c
 │   │
 │   ├── app/
 │   │   └── app.c
@@ -21,15 +49,19 @@ img2pdf/
 │   │   └── cli.c
 │   │
 │   ├── gui/
-│   │   └── gui.c        // GTK / Win32 / SDL
-|   |   └── gui_win32.c
+│   │   ├── gui.c
+│   │   └── gui_win32.c
 │   │
 │   ├── error.c
-│   └── main.c
+│   └── main.c                   # thin CLI entry
 │
 ├── build/
+│   └── windows/
+│
 ├── Makefile
-└── README.md
+├── img2pdf.def                  # MSVC export list
+├── README.md
+└── LICENSE
 
 
 
@@ -72,10 +104,17 @@ gcc src/main.c src/jpeg_loader.c src/pdf_writer.c -ljpeg -o build/img2pdf
     mingw-w64-x86_64-libjpeg-turbo 3.1.3-1
 
 
+### Find DLL Inside FILES
+    nm -g build/img2pdf.dll | grep img2pdf_
 
- /c/Users/Flex 1/Desktop/Rofik don/Softwares/C Programming
+### Run one be one
+    make
+    make test   
+    ./build/img2pdf_test
 
 
 
+make clean
+make
+make test
 
-ls -lh build/img2pdf_static

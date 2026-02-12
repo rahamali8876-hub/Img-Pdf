@@ -1,8 +1,9 @@
 // img2pdf/src/app/app.c
 
-#include "app.h"
-#include "error.h"
-#include "img2pdf.h"
+#include "../include/app/app.h"
+// #include "../include/img2pdf/img2pdf.h"
+#include "../include/img2pdf/error.h"
+#include "img2pdf/img2pdf.h"
 
 int app_run_job(img2pdf_job_t *job)
 {
